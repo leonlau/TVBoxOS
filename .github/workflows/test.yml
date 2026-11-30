@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -85,3 +85,19 @@ jobs:
           path: apk/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish APKs to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="build-${GITHUB_SHA:0:7}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" apk/*.apk --clobber
+          else
+            gh release create "$tag" apk/*.apk \
+              --target "$GITHUB_SHA" \
+              --title "TVBoxOS ARM32 / ARM64 (${GITHUB_SHA:0:7})" \
+              --notes 'Separate ARM32 and ARM64 APKs with Python support. Install the APK matching your device architecture.'
+          fi
