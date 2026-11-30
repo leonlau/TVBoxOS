@@ -45,7 +45,7 @@ jobs:
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
           export TVBOX_BUILD_PYTHON="$(command -v python)"
           chmod +x gradlew
-          ./gradlew assembleRelease --build-cache --parallel --stacktrace
+          ./gradlew assemblePython64Release --build-cache --parallel --stacktrace
 
       - name: Align, sign and verify APKs
         shell: bash
@@ -81,7 +81,7 @@ jobs:
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: TVBoxOS-${{ github.sha }}
+          name: TVBoxOS-arm64-${{ github.sha }}
           path: apk/*.apk
           if-no-files-found: error
           retention-days: 14
